@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.*;
 import java.time.OffsetDateTime;
 import java.util.*;
@@ -28,7 +29,7 @@ public class NewsController {
     }
 
     public record Media(String url, String type) {}
-    public record NewsRequest(String title, String summary, String body, String category,
+    public record NewsRequest(String title, String summary, String body, String category, String sourceUrl,
                               List<Media> media, boolean published, boolean featured, OffsetDateTime publishAt) {}
     public record NewsResponse(Long id, String title, String summary, String body, String category,
                                List<Media> media, boolean published, boolean featured,
@@ -44,7 +45,7 @@ public class NewsController {
 
     private NewsResponse response(News news) {
         return new NewsResponse(news.getId(), news.getTitle(), news.getSummary(), news.getBody(),
-                news.getCategory(), media(news), news.isPublished(), news.isFeatured(),
+                news.getCategory(), news.getSourceUrl(), media(news), news.isPublished(), news.isFeatured(),
                 news.getPublishAt(), news.getCreatedAt());
     }
 
@@ -77,7 +78,7 @@ public class NewsController {
         if (request.title() == null || request.title().isBlank() || request.title().length() > 180
                 || request.summary() == null || request.summary().isBlank() || request.summary().length() > 500
                 || request.body() == null || request.body().isBlank() || request.body().length() > 20000
-                || request.category() == null || !Set.of("COLLABORATORS", "COMMUNITY", "ROUTES", "MULTIMEDIA", "PROMOTIONS").contains(request.category())
+                || request.category() == null || !Set.of("COLLABORATORS", "COMMUNITY", "ANNOUNCEMENTS", "MOTORCYCLE_NEWS").contains(request.category())
                 || request.media() != null && request.media().size() > 12) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid news content");
         }
@@ -96,6 +97,17 @@ public class NewsController {
         news.setSummary(request.summary().trim());
         news.setBody(request.body().trim());
         news.setCategory(request.category());
+        String source = request.sourceUrl() == null ? null : request.sourceUrl().trim();
+        if (source != null && !source.isEmpty()) {
+            try {
+                URI uri = URI.create(source);
+                if (source.length() > 2048 || !"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null)
+                    throw new IllegalArgumentException();
+            } catch (IllegalArgumentException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid source URL: HTTPS required");
+            }
+        }
+        news.setSourceUrl(source == null || source.isEmpty() ? null : source);
         news.setPublished(request.published());
         news.setFeatured(request.featured());
         news.setPublishAt(request.publishAt());
