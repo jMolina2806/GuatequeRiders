@@ -81,6 +81,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'admin/news',
+        element: (
+          <RequireAdmin>
+            <AdminNewsPage />
+          </RequireAdmin>
+        ),
+      },
+      {
         path: 'admin/users',
         element: (
           <RequireAdmin>
