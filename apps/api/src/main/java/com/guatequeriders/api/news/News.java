@@ -16,6 +16,8 @@ public class News {
     private String body;
     @Column(nullable = false, length = 40)
     private String category;
+    @Column(name = "source_url", length = 2048)
+    private String sourceUrl;
     @Column(name = "media_json", nullable = false, columnDefinition = "text")
     private String mediaJson = "[]";
     private boolean published;
@@ -36,6 +38,8 @@ public class News {
     public void setBody(String value) { body = value; }
     public String getCategory() { return category; }
     public void setCategory(String value) { category = value; }
+    public String getSourceUrl() { return sourceUrl; }
+    public void setSourceUrl(String value) { sourceUrl = value; }
     public String getMediaJson() { return mediaJson; }
     public void setMediaJson(String value) { mediaJson = value; }
     public boolean isPublished() { return published; }
