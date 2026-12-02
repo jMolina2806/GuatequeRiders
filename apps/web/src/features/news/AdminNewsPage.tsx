@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { CATEGORY_LABELS, deleteNews, getAdminNews, saveNews, uploadNewsMedia, type NewsInput, type NewsItem } from './news.service'
+import { CATEGORY_LABELS, deleteNews, getAdminNews, saveNews, uploadNewsMedia, type NewsInput, type NewsItem, type NewsMedia } from './news.service'
 import './news.css'
 
 const empty: NewsInput = {
@@ -32,7 +32,7 @@ export default function AdminNewsPage() {
     if (!files?.length) return
     setBusy(true); setError('')
     try {
-      const uploaded = []
+      const uploaded: NewsMedia[] = []
       for (const file of Array.from(files)) uploaded.push(await uploadNewsMedia(file))
       setForm((previous) => ({ ...previous, media: [...previous.media, ...uploaded] }))
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo subir el archivo') }

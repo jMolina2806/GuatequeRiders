@@ -6,6 +6,10 @@ type UserTableProps = {
   users: User[]
   roleUpdatingId: number | null
   membershipUpdatingId: number | null
+  memberNumberUpdatingId: number | null
+  founderUpdatingId: number | null
+  onEditMemberNumber: (user: User) => void
+  onMarkFounder: (user: User) => void
   onChangeRole: (user: User, role: UserRole) => void
   onToggleMembership: (user: User) => void
 }
@@ -20,6 +24,10 @@ export default function UserTable({
   users,
   roleUpdatingId,
   membershipUpdatingId,
+  memberNumberUpdatingId,
+  founderUpdatingId,
+  onEditMemberNumber,
+  onMarkFounder,
   onChangeRole,
   onToggleMembership,
 }: UserTableProps) {
@@ -33,6 +41,7 @@ export default function UserTable({
             <th scope="col">Teléfono</th>
             <th scope="col">Rol</th>
             <th scope="col">Estado</th>
+            <th scope="col">N.º socio</th>
             <th scope="col">Registro</th>
             <th scope="col">Acciones</th>
           </tr>
@@ -41,6 +50,8 @@ export default function UserTable({
           {users.map((user) => {
             const isUpdating = roleUpdatingId === user.id
             const isMembershipUpdating = membershipUpdatingId === user.id
+
+            const busy = isUpdating || isMembershipUpdating || memberNumberUpdatingId === user.id || founderUpdatingId === user.id
 
             return (
               <tr key={user.id}>
@@ -57,29 +68,39 @@ export default function UserTable({
                     {user.role === 'COLLABORATOR' ? 'Verificación de carnets' : user.memberActive ? 'Socio activo' : 'Miembro registrado'}
                   </span>
                 </td>
+                <td data-label="N.º socio">{user.memberNumber ?? "—"}</td>
                 <td data-label="Registro">{formatDate(user.createdAt)}</td>
                 <td className="user-table__actions" data-label="Acciones">
+                  {user.founder ? (
+                    <button className="btn btn--ghost btn--sm" type="button" disabled={busy} onClick={() => onEditMemberNumber(user)}>
+                      {memberNumberUpdatingId === user.id ? 'Guardando...' : 'Editar número de socio'}
+                    </button>
+                  ) : user.role !== 'COLLABORATOR' && (
+                    <button className="btn btn--ghost btn--sm" type="button" disabled={busy} onClick={() => onMarkFounder(user)}>
+                      {founderUpdatingId === user.id ? 'Actualizando...' : 'Marcar fundador'}
+                    </button>
+                  )}
                   <button
                     className="btn btn--ghost btn--sm"
                     onClick={() => onToggleMembership(user)}
-                    disabled={isMembershipUpdating || user.role !== 'USER'}
+                    disabled={busy || user.role !== 'USER'}
                     title={user.role !== 'USER' ? 'Solo se puede cambiar el estado de socio a cuentas de usuario' : 'Solo tras comprobar WhatsApp'}
                     type="button"
                   >
                     {isMembershipUpdating ? 'Actualizando...' : user.memberActive ? 'Quitar socio' : 'Hacer socio'}
                   </button>
                   {user.role !== 'ADMIN' && (
-                    <button className="btn btn--ghost btn--sm" onClick={() => onChangeRole(user, 'ADMIN')} disabled={isUpdating} type="button">
+                    <button className="btn btn--ghost btn--sm" onClick={() => onChangeRole(user, 'ADMIN')} disabled={busy} type="button">
                       {isUpdating ? 'Cambiando...' : 'Hacer admin'}
                     </button>
                   )}
                   {user.role !== 'COLLABORATOR' && (
-                    <button className="btn btn--ghost btn--sm" onClick={() => onChangeRole(user, 'COLLABORATOR')} disabled={isUpdating} type="button">
+                    <button className="btn btn--ghost btn--sm" onClick={() => onChangeRole(user, 'COLLABORATOR')} disabled={busy} type="button">
                       {isUpdating ? 'Cambiando...' : 'Hacer colaborador'}
                     </button>
                   )}
                   {user.role !== 'USER' && (
-                    <button className="btn btn--ghost btn--sm" onClick={() => onChangeRole(user, 'USER')} disabled={isUpdating} type="button">
+                    <button className="btn btn--ghost btn--sm" onClick={() => onChangeRole(user, 'USER')} disabled={busy} type="button">
                       {isUpdating ? 'Cambiando...' : 'Hacer usuario'}
                     </button>
                   )}

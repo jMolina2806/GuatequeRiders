@@ -14,10 +14,14 @@ export default function AdminUsersPage() {
     error,
     roleUpdatingId,
     membershipUpdatingId,
+    memberNumberUpdatingId,
+    founderUpdatingId,
     feedback,
     retry,
     changeRole,
     changeMembership,
+    changeMemberNumber,
+    changeFounder,
     clearFeedback,
   } = useAdminUsers()
   const { user, refreshUser, logout } = useAuth()
@@ -41,6 +45,42 @@ export default function AdminUsersPage() {
           logout()
         }
       }
+    } catch {
+      return
+    }
+  }
+
+  const refreshOwnSession = async (target: User) => {
+    if (target.id !== user?.id) return
+    try {
+      await refreshUser()
+    } catch {
+      logout()
+    }
+  }
+
+  const handleEditMemberNumber = async (target: User) => {
+    if (!target.founder) return
+    const requested = window.prompt('Introduce el número de socio (por ejemplo, GR-0001)', target.memberNumber ?? '')
+    if (requested === null) return
+    const number = requested.trim()
+    if (!/^(GR-)?[0-9]{1,12}$/i.test(number)) {
+      window.alert('Introduce entre 1 y 12 dígitos, con o sin el prefijo GR-.')
+      return
+    }
+    try {
+      await changeMemberNumber(target.id, number)
+      await refreshOwnSession(target)
+    } catch {
+      return
+    }
+  }
+
+  const handleMarkFounder = async (target: User) => {
+    if (!window.confirm(`¿Marcar como fundador a ${target.username}?`)) return
+    try {
+      await changeFounder(target.id, true)
+      await refreshOwnSession(target)
     } catch {
       return
     }
@@ -130,6 +170,10 @@ export default function AdminUsersPage() {
           membershipUpdatingId={membershipUpdatingId}
           onChangeRole={handleChangeRole}
           onToggleMembership={handleToggleMembership}
+          memberNumberUpdatingId={memberNumberUpdatingId}
+          founderUpdatingId={founderUpdatingId}
+          onEditMemberNumber={handleEditMemberNumber}
+          onMarkFounder={handleMarkFounder}
         />
       )}
 
