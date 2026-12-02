@@ -6,7 +6,8 @@ export type NewsItem = {
   title: string
   summary: string
   body: string
-  category: 'COLLABORATORS' | 'COMMUNITY' | 'ROUTES' | 'MULTIMEDIA' | 'PROMOTIONS'
+  category: 'COLLABORATORS' | 'COMMUNITY' | 'ANNOUNCEMENTS' | 'MOTORCYCLE_NEWS'
+  sourceUrl: string | null
   media: NewsMedia[]
   published: boolean
   featured: boolean
@@ -41,6 +42,6 @@ export const uploadNewsMedia = (file: File) => {
     .then((response) => parse<NewsMedia>(response))
 }
 export const CATEGORY_LABELS: Record<NewsItem['category'], string> = {
-  COLLABORATORS: 'Colaboradores', COMMUNITY: 'Comunidad', ROUTES: 'Rutas',
-  MULTIMEDIA: 'Multimedia', PROMOTIONS: 'Promociones',
+  COLLABORATORS: 'Colaboradores', COMMUNITY: 'Comunidad',
+  ANNOUNCEMENTS: 'Comunicados', MOTORCYCLE_NEWS: 'Actualidad motera',
 }
