@@ -32,7 +32,7 @@ export default function NewsPage() {
   const selected = filter === 'ALL' ? items : items.filter((item) => item.category === filter)
   return <section className="news-page">
     <span className="eyebrow">Actualidad Guateque Riders</span><h1>Noticias y novedades</h1>
-    <p>Colaboradores, comunidad, comunicados y contenido multimedia.</p>
+    <p>Colaboradores, comunidad, comunicados y actualidad motera.</p>
     <div className="news-filters">
       <button type="button" onClick={() => setFilter('ALL')} aria-pressed={filter === 'ALL'}>Todas</button>
       {Object.entries(CATEGORY_LABELS).map(([value, label]) =>
@@ -54,6 +54,7 @@ export function NewsDetailPage() {
     {error && <p role="alert">{error}</p>}
     {item ? <><span className="eyebrow">{CATEGORY_LABELS[item.category]}</span><h1>{item.title}</h1>
       <p>{item.summary}</p><NewsMediaView media={item.media} />
-      <div className="news-body">{item.body}</div></> : !error && <p>Noticia no disponible.</p>}
+      <div className="news-body">{item.body}</div>
+      {item.sourceUrl && <p><a className="text-link" href={item.sourceUrl} target="_blank" rel="noopener noreferrer">Leer noticia original →</a></p>}</> : !error && <p>Noticia no disponible.</p>}
   </article>
 }
