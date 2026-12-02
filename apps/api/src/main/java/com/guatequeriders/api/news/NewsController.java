@@ -31,7 +31,7 @@ public class NewsController {
     public record Media(String url, String type) {}
     public record NewsRequest(String title, String summary, String body, String category, String sourceUrl,
                               List<Media> media, boolean published, boolean featured, OffsetDateTime publishAt) {}
-    public record NewsResponse(Long id, String title, String summary, String body, String category,
+    public record NewsResponse(Long id, String title, String summary, String body, String category, String sourceUrl,
                                List<Media> media, boolean published, boolean featured,
                                OffsetDateTime publishAt, OffsetDateTime createdAt) {}
 
