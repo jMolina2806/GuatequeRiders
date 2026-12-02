@@ -4,7 +4,7 @@ import { CATEGORY_LABELS, deleteNews, getAdminNews, saveNews, uploadNewsMedia, t
 import './news.css'
 
 const empty: NewsInput = {
-  title: '', summary: '', body: '', category: 'COMMUNITY', media: [],
+  title: '', summary: '', body: '', category: 'COMMUNITY', sourceUrl: null, media: [],
   published: false, featured: false, publishAt: null,
 }
 export default function AdminNewsPage() {
@@ -19,7 +19,7 @@ export default function AdminNewsPage() {
   const edit = (item: NewsItem) => {
     setEditing(item.id)
     setForm({ title: item.title, summary: item.summary, body: item.body, category: item.category,
-      media: item.media, published: item.published, featured: item.featured, publishAt: item.publishAt })
+      sourceUrl: item.sourceUrl, media: item.media, published: item.published, featured: item.featured, publishAt: item.publishAt })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const submit = async (event: FormEvent) => {
@@ -57,6 +57,7 @@ export default function AdminNewsPage() {
       <label>Categoría<select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as NewsInput['category'] })}>
         {Object.entries(CATEGORY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
+      <label>Enlace a la noticia original (opcional)<input type="url" maxLength={2048} placeholder="https://..." value={form.sourceUrl ?? ''} onChange={(e) => setForm({ ...form, sourceUrl: e.target.value || null })} /></label>
       <label>Fotografías o vídeos (máximo 25 MB por archivo)<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple disabled={busy} onChange={(e) => { void upload(e.target.files); e.target.value = '' }} /></label>
       <div className="news-inline"><input placeholder="Enlace de YouTube" value={youtube} onChange={(e) => setYoutube(e.target.value)} />
         <button type="button" className="btn btn--ghost" onClick={addYoutube}>Añadir vídeo</button></div>
