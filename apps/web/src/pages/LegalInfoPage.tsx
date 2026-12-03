@@ -28,13 +28,18 @@ const LEGAL_CONTACT_ADDRESS =
 const MERCH_SELLER =
   import.meta.env.VITE_MERCH_SELLER?.trim() || '[PENDIENTE DE DOCUMENTAR PARA LA CAMPAÑA FINALIZADA]'
 
+const LEGAL_NIF = import.meta.env.VITE_LEGAL_NIF?.trim() || '[PENDIENTE DE DEFINIR]'
+const LEGAL_REGISTRY = import.meta.env.VITE_LEGAL_REGISTRY?.trim() || '[PENDIENTE DE DEFINIR]'
+
 const LEGAL_DETAILS_COMPLETE =
   !LEGAL_RESPONSIBLE.startsWith('[PENDIENTE')
   && !LEGAL_CONTACT_EMAIL.startsWith('[PENDIENTE')
   && !LEGAL_CONTACT_ADDRESS.startsWith('[PENDIENTE')
+  && !LEGAL_NIF.startsWith('[PENDIENTE')
+  && !LEGAL_REGISTRY.startsWith('[PENDIENTE')
 
 const DEFINITION_NOTICE =
-  'Antes de abrir la plataforma al público deben configurarse los datos reales de la persona o entidad responsable de la plataforma y del tratamiento de datos.'
+  'Antes de recoger datos personales deben configurarse los datos reales de la persona o entidad responsable de la plataforma y del tratamiento de datos.'
 
 const SECTIONS: Record<string, LegalSection> = {
   '/legal': {
@@ -42,19 +47,21 @@ const SECTIONS: Record<string, LegalSection> = {
     title: 'Aviso legal',
     intro:
       'Información general sobre Guateque Riders, el uso de la plataforma y las condiciones de acceso.',
-    version: '11/11/2026',
+    version: '03/12/2026',
     requiresDefinition: true,
     blocks: [
       {
         title: '1. Sobre Guateque Riders',
         paragraphs: [
           'Guateque Riders es una comunidad motera y esta plataforma se ha creado para facilitar la organización de rutas, eventos, actividades de circuito, colaboradores, comunidad y merchandising.',
-          'Guateque Riders no se presenta en esta versión como sociedad mercantil, empresa o asociación formalizada.',
+          'La plataforma está destinada a la gestión de una asociación motera sin ánimo de lucro. Su titularidad corresponde al responsable identificado a continuación; la condición de asociación constituida no se presume mientras falten los datos oficiales.',
         ],
         items: [
           `Responsable de la plataforma: ${LEGAL_RESPONSIBLE}`,
           `Email general de contacto: ${LEGAL_CONTACT_EMAIL}`,
           `Dirección de contacto: ${LEGAL_CONTACT_ADDRESS}`,
+          `NIF de la asociación: ${LEGAL_NIF}`,
+          `Situación registral: ${LEGAL_REGISTRY}`,
         ],
       },
       {
@@ -104,18 +111,20 @@ const SECTIONS: Record<string, LegalSection> = {
     title: 'Política de privacidad',
     intro:
       'Esta política explica qué datos trata la plataforma de Guateque Riders, para qué se utilizan y qué derechos tienes.',
-    version: '11/11/2026 · revisión 2',
+    version: '03/12/2026 · revisión 3',
     requiresDefinition: true,
     blocks: [
       {
         title: '1. Responsable del tratamiento',
         paragraphs: [
-          'Guateque Riders es una comunidad motera. La persona que finalmente determine los fines y medios del tratamiento de los datos deberá identificarse como responsable antes de abrir el registro público de usuarios.',
+          'El responsable indicado determina los fines y medios del tratamiento. Antes de recoger datos, incluso durante la preapertura privada, debe identificarse al responsable efectivo. La futura asociación asumirá esta función cuando corresponda.',
         ],
         items: [
           `Responsable del tratamiento: ${LEGAL_RESPONSIBLE}`,
           `Email para privacidad y ejercicio de derechos: ${LEGAL_CONTACT_EMAIL}`,
           `Dirección de contacto: ${LEGAL_CONTACT_ADDRESS}`,
+          `NIF de la asociación: ${LEGAL_NIF}`,
+          `Situación registral: ${LEGAL_REGISTRY}`,
         ],
       },
       {
@@ -123,6 +132,7 @@ const SECTIONS: Record<string, LegalSection> = {
         items: [
           'Cuenta: nombre de usuario, email, teléfono, contraseña protegida mediante hash BCrypt y fecha de alta.',
           'Participación: inscripciones y actividad relacionada con rutas y eventos.',
+          'Socios: número de socio, condición de fundador, estado de afiliación y comprobación de pertenencia al grupo comunitario. Los colaboradores autorizados solo deben acceder a los datos necesarios para verificar la condición de socio.',
           'Merch: nombre, email, teléfono, productos, talla, personalización, notas y, cuando proceda, datos necesarios para entrega.',
           'Pagos: estado, identificadores técnicos e importe. Los datos completos de tarjeta se introducen en Stripe y no se almacenan en Guateque Riders.',
           'Notificaciones: preferencias de email y constancia de altas o bajas por categoría.',
@@ -132,11 +142,13 @@ const SECTIONS: Record<string, LegalSection> = {
       {
         title: '3. Finalidades y bases jurídicas',
         items: [
-          'Crear y mantener la cuenta, autenticar al usuario y prestar las funciones solicitadas.',
-          'Gestionar inscripciones, pedidos, pagos, producción, entrega e incidencias cuando esas funciones estén activas.',
-          'Enviar comunicaciones operativas sobre pedidos, pagos, inscripciones o cambios relevantes.',
-          'Enviar avisos generales de Merch, rutas, eventos o circuitos únicamente cuando el usuario los haya activado.',
-          'Proteger la plataforma frente a fraude, abuso e incidentes de seguridad.',
+          'Crear y mantener la cuenta, gestionar las solicitudes de afiliación y participación: ejecución de la relación solicitada o medidas precontractuales (artículo 6.1.b del RGPD).',
+          'Gestionar inscripciones, pedidos, pagos, producción, entrega e incidencias cuando estén activos: ejecución de la relación y cumplimiento de obligaciones legales (artículos 6.1.b y 6.1.c).',
+          'Enviar comunicaciones operativas necesarias para la relación con el usuario (artículo 6.1.b).',
+          'Enviar avisos generales voluntarios: consentimiento revocable (artículo 6.1.a).',
+          'Proteger la plataforma frente a fraude, abuso e incidentes de seguridad: interés legítimo en la seguridad, sujeto a ponderación (artículo 6.1.f).',
+          'Publicar imágenes identificables con fines promocionales: consentimiento específico cuando sea necesario; participar en una ruta no implica autorizar su difusión.',
+          'Los datos obligatorios del registro son necesarios para gestionar la cuenta; sin ellos no se puede completar el alta.',
         ],
       },
       {
@@ -144,7 +156,7 @@ const SECTIONS: Record<string, LegalSection> = {
         paragraphs: [
           'Los datos podrán ser tratados por proveedores necesarios para alojamiento, base de datos, correo electrónico o soporte técnico bajo las condiciones que correspondan.',
           'Si se activan pagos reales, Stripe procesará el pago mediante Checkout. Para preparar o entregar pedidos podrán comunicarse únicamente los datos necesarios al proveedor o servicio logístico correspondiente.',
-          'No se venderán datos personales a terceros.',
+          'No se venderán datos personales a terceros. El acceso a WhatsApp es voluntario y está sujeto a las condiciones de ese servicio. La verificación de socio debe limitarse a la información imprescindible.',
         ],
       },
       {
@@ -248,6 +260,7 @@ const SECTIONS: Record<string, LegalSection> = {
         title: '2. Almacenamiento técnico de sesión',
         paragraphs: [
           'Para mantener la sesión iniciada, la aplicación utiliza el almacenamiento local del navegador. Se guardan dos elementos técnicos: guateque.auth.token, que contiene el token de autenticación, y guateque.auth.user, que contiene los datos mínimos de usuario necesarios para restaurar la sesión.',
+          'Durante la preapertura se utiliza además la cookie técnica __Host-guateque_preview, con duración de 24 horas, para restringir el acceso. No se utiliza para seguimiento publicitario.',
           'Estos datos se crean al iniciar sesión o registrarse y se eliminan al cerrar sesión. También pueden eliminarse manualmente borrando los datos del sitio desde la configuración del navegador.',
           'Este almacenamiento se utiliza únicamente para autenticación y funcionamiento de la cuenta; no se emplea para elaborar perfiles publicitarios ni medir el comportamiento del usuario con fines de marketing.',
         ],
@@ -309,7 +322,7 @@ export default function LegalInfoPage() {
         <p>
           {LEGAL_DETAILS_COMPLETE
             ? 'Los datos del responsable y del canal de contacto se han configurado para esta versión de la plataforma.'
-            : 'Antes de abrir el registro público deben completarse los datos reales del responsable y del canal de contacto. La campaña de Merch permanece cerrada y sin venta activa.'}
+            : 'Antes de recoger datos personales deben completarse los datos reales del responsable y del canal de contacto. La campaña de Merch permanece cerrada y sin venta activa.'}
         </p>
       </div>
     </section>
