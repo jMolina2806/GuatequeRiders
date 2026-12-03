@@ -36,10 +36,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (authorization != null && authorization.startsWith("Bearer ")) {
             String token = authorization.substring(7);
             try {
-                String username = jwtService.extractUsername(token);
+                Long userId = jwtService.extractUserId(token);
                 if (SecurityContextHolder.getContext().getAuthentication() == null) {
-                    userRepository.findByUsername(username)
-                            .filter(user -> jwtService.isValid(token, user.getUsername()))
+                    userRepository.findById(userId)
+                            .filter(user -> jwtService.isValid(token, user.getId()))
                             .ifPresent(user -> {
                                 var authentication = new UsernamePasswordAuthenticationToken(
                                         user,
