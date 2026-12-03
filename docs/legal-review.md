@@ -4,7 +4,7 @@ Este documento resume los puntos que deben validarse antes de publicar Guateque 
 
 ## Naturaleza de Guateque Riders
 
-Guateque Riders se plantea actualmente como una comunidad motera, no como sociedad mercantil, empresa o asociación formalizada.
+La plataforma se prepara para una asociación motera sin ánimo de lucro. La constitución y la identidad del responsable efectivo deben comprobarse antes de atribuirle esa condición.
 
 Por tanto, la web no debe presentar a Guateque Riders como si fuera una entidad jurídica inexistente ni inventar CIF, domicilio social o datos registrales.
 
@@ -29,7 +29,7 @@ Referencia:
 
 El RGPD sí exige identificar al responsable del tratamiento cuando se recogen datos personales.
 
-Antes de abrir el registro público de usuarios debe definirse quién decide realmente los fines y medios del tratamiento de los datos de la comunidad y publicar al menos su identidad y un medio de contacto adecuado.
+Antes de recoger datos personales, también en preapertura privada, debe definirse quién decide realmente los fines y medios del tratamiento de los datos de la comunidad y publicar al menos su identidad y un medio de contacto adecuado.
 
 La política debe informar, entre otros puntos, sobre:
 
@@ -114,3 +114,7 @@ Las versiones se definen en:
 `apps/api/src/main/java/com/guatequeriders/api/legal/LegalVersions.java`
 
 Cuando cambie materialmente un documento, debe actualizarse su versión y valorarse si es necesario solicitar una nueva aceptación.
+
+## Configuración de la asociación
+
+Configurar LEGAL_RESPONSIBLE, LEGAL_CONTACT_EMAIL, LEGAL_CONTACT_ADDRESS, LEGAL_NIF y LEGAL_REGISTRY con datos reales. El entorno privado puede compilar con campos pendientes, pero ello no autoriza la recogida de datos sin identificar al responsable efectivo. El preflight público exige todos los campos. Revisar contratos de encargados, transferencias, conservación, derechos de imagen y procedimiento de afiliación antes del lanzamiento. La cookie técnica de preapertura __Host-guateque_preview dura 24 horas.
