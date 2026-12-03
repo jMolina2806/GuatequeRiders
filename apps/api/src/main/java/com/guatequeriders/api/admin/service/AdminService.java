@@ -13,6 +13,7 @@ import com.guatequeriders.api.routes.model.RouteStatus;
 import com.guatequeriders.api.routes.repository.RouteOrganizerRepository;
 import com.guatequeriders.api.routes.repository.RouteRepository;
 import com.guatequeriders.api.users.model.Role;
+import com.guatequeriders.api.notifications.service.NotificationService;
 import com.guatequeriders.api.users.model.User;
 import com.guatequeriders.api.users.repository.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -33,13 +34,16 @@ public class AdminService {
     private final RouteRegistrationRepository routeRegistrationRepository;
     private final EventRegistrationRepository eventRegistrationRepository;
 
+    private final NotificationService notificationService;
+
     public AdminService(UserRepository userRepository,
                         MemberNumberService memberNumberService,
                         RouteRepository routeRepository,
                         RouteOrganizerRepository routeOrganizerRepository,
                         EventRepository eventRepository,
                         RouteRegistrationRepository routeRegistrationRepository,
-                        EventRegistrationRepository eventRegistrationRepository) {
+                        EventRegistrationRepository eventRegistrationRepository,
+                        NotificationService notificationService) {
         this.userRepository = userRepository;
         this.memberNumberService = memberNumberService;
         this.routeRepository = routeRepository;
@@ -47,6 +51,7 @@ public class AdminService {
         this.eventRepository = eventRepository;
         this.routeRegistrationRepository = routeRegistrationRepository;
         this.eventRegistrationRepository = eventRegistrationRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -92,6 +97,7 @@ public class AdminService {
             user.setMembershipVersion(user.getMembershipVersion() + 1);
         }
 
+        boolean wasActive = user.isMembershipActive();
         if (newRole == Role.ADMIN && (!user.isMembershipActive() || user.getMemberNumber() == null)) {
             if (user.getMemberNumber() == null) {
                 user.setMemberNumber(memberNumberService.forRegistrationOrder(user));
@@ -101,6 +107,9 @@ public class AdminService {
         }
 
         user.setRole(newRole);
+        if (!wasActive && user.isMembershipActive()) {
+            notificationService.notifyMembershipActivated(user);
+        }
         return UserResponse.from(user);
     }
 
@@ -116,6 +125,7 @@ public class AdminService {
             throw new ConflictException("Administrators must remain active members");
         }
 
+        boolean wasActive = user.isMembershipActive();
         if (active) {
             if (user.getMemberNumber() == null) {
                 user.setMemberNumber(memberNumberService.forRegistrationOrder(user));
@@ -126,6 +136,9 @@ public class AdminService {
         }
 
         user.setMembershipVersion(user.getMembershipVersion() + 1);
+        if (active && !wasActive) {
+            notificationService.notifyMembershipActivated(user);
+        }
         return UserResponse.from(user);
     }
 

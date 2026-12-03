@@ -108,3 +108,5 @@ apps/api/uploads/
 
 # Production backups
 backups/
+test-results/
+playwright-report/

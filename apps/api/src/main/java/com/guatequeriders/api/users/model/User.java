@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "users")
 public class User {
 
@@ -55,6 +56,17 @@ public class User {
 
     @Column(name = "founder", nullable = false)
     private boolean founder;
+
+    @Column(name = "email_verified_at")
+    private LocalDateTime emailVerifiedAt;
+
+    @Column(name = "session_version", nullable = false)
+    private long sessionVersion;
+
+    public LocalDateTime getEmailVerifiedAt() { return emailVerifiedAt; }
+    public void setEmailVerifiedAt(LocalDateTime value) { emailVerifiedAt = value; }
+    public long getSessionVersion() { return sessionVersion; }
+    public void setSessionVersion(long value) { sessionVersion = value; }
 
     public User() {
     }

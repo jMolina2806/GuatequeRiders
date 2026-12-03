@@ -2,5 +2,9 @@ spring:
   profiles:
     default: test
 
+app:
+  mail:
+    enabled: false
+
 jwt:
   expiration-ms: 86400000

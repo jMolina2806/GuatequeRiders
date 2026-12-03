@@ -68,6 +68,9 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
       </form>
 
       <p className="auth-form__switch">
+        <Link to="/forgot-password">He olvidado mi contraseña</Link>
+      </p>
+      <p className="auth-form__switch">
         ¿No tienes cuenta? <Link to="/register">Regístrate</Link>
       </p>
     </div>

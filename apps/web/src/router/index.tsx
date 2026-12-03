@@ -12,6 +12,7 @@ import ProfilePage from '@/features/profile/pages/ProfilePage'
 import UnsubscribePage from '@/features/profile/pages/UnsubscribePage'
 import LoginPage from '@/features/auth/pages/LoginPage'
 import RegisterPage from '@/features/auth/pages/RegisterPage'
+import AccountSecurityPage from '@/features/auth/pages/AccountSecurityPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import CheckoutPage from '@/pages/CheckoutPage'
 import OrderPendingPage from '@/pages/OrderPendingPage'
@@ -41,6 +42,9 @@ export const router = createBrowserRouter([
       { path: 'news/:id', element: <NewsDetailPage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
+      { path: 'forgot-password', element: <AccountSecurityPage key="forgot" mode="forgot-password" /> },
+      { path: 'reset-password', element: <AccountSecurityPage key="reset" mode="reset-password" /> },
+      { path: 'verify-email', element: <AccountSecurityPage key="verify" mode="verify-email" /> },
       { path: 'events', element: <EventsPage /> },
       { path: 'circuits', element: <CircuitsPage /> },
       { path: 'merch', element: <MerchPage /> },

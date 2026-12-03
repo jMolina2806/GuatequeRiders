@@ -67,6 +67,7 @@ public class RegistrationsService {
                 .findByRouteIdAndUserId(routeId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Registration not found for route: " + routeId));
         registrationRepository.delete(registration);
+        notificationService.notifyRouteUnregistration(registration.getRoute(), user);
     }
 
     @Transactional(readOnly = true)

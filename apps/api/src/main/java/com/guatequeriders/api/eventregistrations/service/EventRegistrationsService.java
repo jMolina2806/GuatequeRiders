@@ -69,6 +69,7 @@ public class EventRegistrationsService {
                 .findByEventIdAndUserId(eventId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Registration not found for event: " + eventId));
         registrationRepository.delete(registration);
+        notificationService.notifyEventUnregistration(registration.getEvent(), user);
     }
 
     @Transactional(readOnly = true)

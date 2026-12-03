@@ -2,6 +2,7 @@ package com.guatequeriders.api.users.service;
 
 import com.guatequeriders.api.common.exception.DuplicateResourceException;
 import com.guatequeriders.api.legal.LegalVersions;
+import com.guatequeriders.api.notifications.service.NotificationService;
 import com.guatequeriders.api.users.model.Role;
 import com.guatequeriders.api.users.model.User;
 import com.guatequeriders.api.users.repository.UserRepository;
@@ -25,9 +26,15 @@ public class UsersService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UsersService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    private final NotificationService notificationService;
+    private final com.guatequeriders.api.auth.security.AccountSecurityService accountSecurity;
+
+    public UsersService(UserRepository userRepository, PasswordEncoder passwordEncoder, NotificationService notificationService,
+                        com.guatequeriders.api.auth.security.AccountSecurityService accountSecurity) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.notificationService = notificationService;
+        this.accountSecurity = accountSecurity;
     }
 
     @Transactional
@@ -60,7 +67,10 @@ public class UsersService {
         user.setMembershipActive(false);
         user.setMembershipVersion(0);
 
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        notificationService.notifyWelcome(saved);
+        accountSecurity.requestVerification(saved.getId());
+        return saved;
     }
 
     @Transactional

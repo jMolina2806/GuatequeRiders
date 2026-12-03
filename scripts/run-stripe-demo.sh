@@ -71,6 +71,7 @@ export MAIL_HOST="${MAIL_HOST:-localhost}"
 export MAIL_PORT="${MAIL_PORT:-1025}"
 export MAIL_SMTP_AUTH="${MAIL_SMTP_AUTH:-false}"
 export MAIL_STARTTLS="${MAIL_STARTTLS:-false}"
+export MAIL_SSL="${MAIL_SSL:-false}"
 export MAIL_FROM="${MAIL_FROM:-Guateque Riders <no-reply@guatequeriders.local>}"
 
 cleanup() {

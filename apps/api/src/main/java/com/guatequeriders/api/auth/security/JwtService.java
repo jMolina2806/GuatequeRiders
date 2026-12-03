@@ -27,10 +27,15 @@ public class JwtService {
     }
 
     public String generateToken(Long userId, String role) {
+        return generateToken(userId, role, 0);
+    }
+
+    public String generateToken(Long userId, String role, long sessionVersion) {
         return Jwts.builder()
                 .subject("uid:" + userId)
                 .claim("role", role)
                 .claim("identityVersion", 2)
+                .claim("sessionVersion", sessionVersion)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(secretKey)
@@ -50,8 +55,14 @@ public class JwtService {
     }
 
     public boolean isValid(String token, Long userId) {
+        return isValid(token, userId, 0);
+    }
+
+    public boolean isValid(String token, Long userId, long sessionVersion) {
         try {
-            return extractUserId(token).equals(userId) && !isExpired(token);
+            Number version = parseClaims(token).get("sessionVersion", Number.class);
+            return extractUserId(token).equals(userId) && !isExpired(token)
+                    && (version == null ? 0 : version.longValue()) == sessionVersion;
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
