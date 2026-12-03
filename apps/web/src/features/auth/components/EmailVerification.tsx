@@ -17,11 +17,12 @@ export default function EmailVerification() {
       setMessage(err instanceof Error ? err.message : 'No se pudo enviar el enlace.')
     } finally { setBusy(false) }
   }
+  if (!user || user.emailVerified) return null
   return <div className="profile-page__member-card">
-    <div><strong>{user?.emailVerified ? 'Correo verificado' : 'Correo pendiente de verificar'}</strong>
-      {!user?.emailVerified && <p>Verifica {user?.email} usando el enlace que te hemos enviado. Caduca en 24 horas.</p>}
+    <div><strong>Correo pendiente de verificar</strong>
+      <p>Verifica {user.email} usando el enlace que te hemos enviado. Caduca en 24 horas.</p>
       {message && <p role="status">{message}</p>}
     </div>
-    {!user?.emailVerified && <button className="btn btn--ghost" disabled={busy} onClick={() => void resend()} type="button">{busy ? 'Enviando…' : 'Reenviar verificación'}</button>}
+    <button className="btn btn--ghost" disabled={busy} onClick={() => void resend()} type="button">{busy ? 'Enviando…' : 'Reenviar verificación'}</button>
   </div>
 }
