@@ -100,3 +100,19 @@ openssl rand -hex 32
 Para un proveedor SMTP como Resend, usa el host, puerto, usuario y API key indicados por el proveedor y un remitente perteneciente a un dominio verificado.
 
 Las credenciales no deben almacenarse en Git.
+
+### OVH Zimbra (TLS directo)
+
+```dotenv
+MAIL_ENABLED=true
+MAIL_HOST=smtp.mail.ovh.net
+MAIL_PORT=465
+MAIL_SMTP_AUTH=true
+MAIL_STARTTLS=false
+MAIL_SSL=true
+MAIL_USERNAME=info@guatequeriders.es
+MAIL_PASSWORD=...
+MAIL_FROM="Guateque Riders <info@guatequeriders.es>"
+```
+
+No habilites SSL directo y STARTTLS simultáneamente. Mantén las credenciales fuera de Git.
