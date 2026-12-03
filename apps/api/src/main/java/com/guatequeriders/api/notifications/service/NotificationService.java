@@ -47,6 +47,21 @@ public class NotificationService {
         this.publicUrl = stripTrailingSlash(publicUrl);
     }
 
+    public void notifyWelcome(User user) {
+        publish(List.of(user.getEmail()), "Bienvenido a Guateque Riders",
+                templateService.render("Comunidad", "Bienvenido a Guateque Riders",
+                        "Tu cuenta se ha creado correctamente.", List.of(),
+                        "Ver mi perfil", publicUrl + "/profile"));
+    }
+
+    public void notifyMembershipActivated(User user) {
+        publish(List.of(user.getEmail()), "Alta como socio confirmada",
+                templateService.render("Socios", "Ya eres socio",
+                        "Tu alta como socio de Guateque Riders se ha confirmado.",
+                        List.of("Número de socio: " + user.getMemberNumber()),
+                        "Ver mi perfil", publicUrl + "/profile"));
+    }
+
     public void notifyMerchCampaignOpened(MerchCampaign campaign) {
         publishMarketing(
                 NotificationCategory.MERCH,
