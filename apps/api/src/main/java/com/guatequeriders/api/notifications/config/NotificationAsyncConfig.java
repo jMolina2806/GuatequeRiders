@@ -10,7 +10,6 @@ import java.util.concurrent.Executor;
 
 @Configuration
 @EnableAsync
-@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 public class NotificationAsyncConfig {
 
     @Bean(name = "mailTaskExecutor")
@@ -20,6 +19,8 @@ public class NotificationAsyncConfig {
         executor.setMaxPoolSize(4);
         executor.setQueueCapacity(500);
         executor.setThreadNamePrefix("guateque-mail-");
+        // Never run SMTP/account lookup on the HTTP thread when the bounded queue fills.
+        executor.setRejectedExecutionHandler(new java.util.concurrent.ThreadPoolExecutor.AbortPolicy());
         executor.initialize();
         return executor;
     }

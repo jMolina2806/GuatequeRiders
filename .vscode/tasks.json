@@ -68,6 +68,7 @@
           "MAIL_PORT": "1025",
           "MAIL_SMTP_AUTH": "false",
           "MAIL_STARTTLS": "false",
+          "MAIL_SSL": "false",
           "MAIL_FROM": "Guateque Riders <no-reply@guatequeriders.local>"
         }
       },

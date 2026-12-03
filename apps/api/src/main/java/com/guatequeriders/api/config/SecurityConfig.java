@@ -70,6 +70,8 @@ public class SecurityConfig {
                                 .maxAgeInSeconds(31_536_000)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/verify-email").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/resend-verification").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/payments/stripe/webhook").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/notifications/unsubscribe").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/news", "/api/news/{id}", "/api/news/media/**").permitAll()

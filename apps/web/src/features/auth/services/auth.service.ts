@@ -8,6 +8,18 @@ import { translateApiMessage } from '@/utils/apiMessages'
 
 const API_BASE = '/api/auth'
 
+export async function accountRequest(path: 'forgot-password' | 'reset-password' | 'verify-email' | 'resend-verification', body: object, token?: string | null): Promise<{ message: string }> {
+  const response = await fetch(`${API_BASE}/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+    referrerPolicy: 'no-referrer',
+  })
+  if (response.status === 429) throw new Error('Demasiadas solicitudes. Espera un minuto antes de volver a intentarlo.')
+  return handleResponse<{ message: string }>(response)
+}
+
 type ApiErrorBody = {
   message?: string
   errors?: string[]

@@ -14,7 +14,8 @@ public record UserResponse(
         LocalDateTime createdAt,
         boolean memberActive,
         String memberNumber,
-        boolean founder
+        boolean founder,
+        boolean emailVerified
 ) {
     public static UserResponse from(User user) {
         boolean active = user.isMembershipActive() && user.getMemberNumber() != null;
@@ -28,7 +29,8 @@ public record UserResponse(
                 user.getCreatedAt(),
                 active,
                 user.getMemberNumber(),
-                user.isFounder()
+                user.isFounder(),
+                user.getEmailVerifiedAt() != null
         );
     }
 }

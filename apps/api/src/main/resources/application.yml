@@ -24,7 +24,7 @@ app:
     whatsapp-group-url: ${APP_WHATSAPP_GROUP_URL:}
   mail:
     enabled: ${MAIL_ENABLED:false}
-    from: ${MAIL_FROM:Guateque Riders <no-reply@guatequeriders.local>}
+    from: ${MAIL_FROM:info@guatequeriders.es}
     public-url: ${APP_PUBLIC_URL:http://localhost:5173}
 
 spring:

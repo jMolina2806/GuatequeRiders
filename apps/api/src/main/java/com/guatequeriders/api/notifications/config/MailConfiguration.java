@@ -15,16 +15,22 @@ public class MailConfiguration {
 
     @Bean
     public JavaMailSender javaMailSender(
-            @Value("${MAIL_HOST:localhost}") String host,
-            @Value("${MAIL_PORT:1025}") int port,
+            @Value("${MAIL_HOST:smtp.mail.ovh.net}") String host,
+            @Value("${MAIL_PORT:465}") int port,
             @Value("${MAIL_USERNAME:}") String username,
             @Value("${MAIL_PASSWORD:}") String password,
-            @Value("${MAIL_SMTP_AUTH:false}") boolean smtpAuth,
+            @Value("${MAIL_SMTP_AUTH:true}") boolean smtpAuth,
             @Value("${MAIL_STARTTLS:false}") boolean startTls,
-            @Value("${MAIL_SSL:false}") boolean ssl,
+            @Value("${MAIL_SSL:true}") boolean ssl,
             @Value("${MAIL_CONNECTION_TIMEOUT:5000}") int connectionTimeout,
             @Value("${MAIL_TIMEOUT:5000}") int timeout,
-            @Value("${MAIL_WRITE_TIMEOUT:5000}") int writeTimeout) {
+            @Value("${MAIL_WRITE_TIMEOUT:5000}") int writeTimeout,
+            @Value("${app.environment:production}") String environment) {
+
+        if ("production".equals(environment) && (!smtpAuth || (!ssl && !startTls)
+                || username.isBlank() || password.isBlank())) {
+            throw new IllegalArgumentException("Production SMTP requires TLS and environment credentials");
+        }
 
         JavaMailSenderImpl sender = new JavaMailSenderImpl();
         sender.setHost(host);
@@ -43,6 +49,7 @@ public class MailConfiguration {
         properties.put("mail.smtp.starttls.required", Boolean.toString(startTls));
         properties.put("mail.smtp.ssl.enable", Boolean.toString(ssl));
         properties.put("mail.smtp.ssl.checkserveridentity", "true");
+        properties.put("mail.smtp.ssl.protocols", "TLSv1.2 TLSv1.3");
         if (ssl && startTls) {
             throw new IllegalArgumentException("MAIL_SSL and MAIL_STARTTLS cannot both be enabled");
         }

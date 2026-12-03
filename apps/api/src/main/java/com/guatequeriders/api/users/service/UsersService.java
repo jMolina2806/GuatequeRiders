@@ -27,11 +27,14 @@ public class UsersService {
     private final PasswordEncoder passwordEncoder;
 
     private final NotificationService notificationService;
+    private final com.guatequeriders.api.auth.security.AccountSecurityService accountSecurity;
 
-    public UsersService(UserRepository userRepository, PasswordEncoder passwordEncoder, NotificationService notificationService) {
+    public UsersService(UserRepository userRepository, PasswordEncoder passwordEncoder, NotificationService notificationService,
+                        com.guatequeriders.api.auth.security.AccountSecurityService accountSecurity) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.notificationService = notificationService;
+        this.accountSecurity = accountSecurity;
     }
 
     @Transactional
@@ -66,6 +69,7 @@ public class UsersService {
 
         User saved = userRepository.save(user);
         notificationService.notifyWelcome(saved);
+        accountSecurity.requestVerification(saved.getId());
         return saved;
     }
 

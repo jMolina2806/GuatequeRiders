@@ -68,6 +68,11 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     }
 
     private int limitFor(String method, String path) {
+        if ("POST".equalsIgnoreCase(method) && java.util.Set.of(
+                "/api/auth/forgot-password", "/api/auth/reset-password",
+                "/api/auth/verify-email", "/api/auth/resend-verification").contains(path)) {
+            return 5;
+        }
         if ("POST".equalsIgnoreCase(method) && "/api/auth/login".equals(path)) {
             return properties.getLoginPerMinute();
         }
@@ -85,11 +90,7 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     }
 
     private String clientKey(HttpServletRequest request) {
-        String remoteAddress = request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr();
-        if (request.getUserPrincipal() == null) {
-            return remoteAddress;
-        }
-        return remoteAddress + ":" + request.getUserPrincipal().getName();
+        return request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr();
     }
 
     private record Window(long startedAt, int count) {

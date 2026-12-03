@@ -5,7 +5,7 @@ export default function RegisterPage() {
   const navigate = useNavigate()
 
   const handleSuccess = () => {
-    navigate('/', { replace: true })
+    navigate('/profile', { replace: true })
   }
 
   return (

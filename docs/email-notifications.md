@@ -18,6 +18,7 @@ Para arrancar sin Stripe:
    MAIL_PORT=1025
    MAIL_SMTP_AUTH=false
    MAIL_STARTTLS=false
+   MAIL_SSL=false
    MAIL_FROM="Guateque Riders <no-reply@guatequeriders.local>"
    APP_PUBLIC_URL=http://localhost:5173
    ```
@@ -58,6 +59,7 @@ La baja utiliza un token firmado. El enlace por sí solo no modifica preferencia
 
 - Publicación: usuarios con avisos de Rutas activos.
 - Inscripción: usuario inscrito.
+- Baja de inscripción: confirmación al usuario.
 - Cambios mientras está publicada: participantes inscritos.
 - Cancelación: participantes inscritos.
 
@@ -65,6 +67,7 @@ La baja utiliza un token firmado. El enlace por sí solo no modifica preferencia
 
 - Publicación: usuarios con avisos de Eventos activos.
 - Inscripción: usuario inscrito.
+- Baja de inscripción: confirmación al usuario.
 - Cambios mientras está publicado: participantes inscritos.
 - Cierre o cancelación: participantes inscritos.
 
@@ -116,3 +119,9 @@ MAIL_FROM="Guateque Riders <info@guatequeriders.es>"
 ```
 
 No habilites SSL directo y STARTTLS simultáneamente. Mantén las credenciales fuera de Git.
+
+### Verificación y recuperación de cuentas
+
+El registro envía bienvenida y enlace de verificación. El alta como socio envía confirmación. El perfil permite reenviar la verificación y la pantalla de acceso incluye «He olvidado mi contraseña».
+
+Consulta [seguridad de cuentas y despliegue en el VPS](account-security-deployment.md) para caducidad, límites, pruebas sin envíos y comandos que conservan la base de datos y los volúmenes existentes.

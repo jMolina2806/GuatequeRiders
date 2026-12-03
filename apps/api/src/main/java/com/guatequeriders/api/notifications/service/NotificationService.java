@@ -62,6 +62,18 @@ public class NotificationService {
                         "Ver mi perfil", publicUrl + "/profile"));
     }
 
+    public void notifyRouteUnregistration(Route route, User user) {
+        publish(List.of(user.getEmail()), "Inscripción cancelada · " + route.getTitle(),
+                templateService.render("Rutas", "Inscripción cancelada",
+                        "Has cancelado tu inscripción a la ruta.", routeDetails(route), "Ver rutas", publicUrl + "/routes"));
+    }
+
+    public void notifyEventUnregistration(Event event, User user) {
+        publish(List.of(user.getEmail()), "Inscripción cancelada · " + event.getTitle(),
+                templateService.render("Eventos", "Inscripción cancelada",
+                        "Has cancelado tu inscripción al evento.", eventDetails(event), "Ver eventos", publicUrl + "/events"));
+    }
+
     public void notifyMerchCampaignOpened(MerchCampaign campaign) {
         publishMarketing(
                 NotificationCategory.MERCH,

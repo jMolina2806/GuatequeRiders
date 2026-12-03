@@ -10,6 +10,7 @@ export type User = {
   memberActive: boolean
   memberNumber: string | null
   founder: boolean
+  emailVerified: boolean
 }
 
 export type LoginRequest = {

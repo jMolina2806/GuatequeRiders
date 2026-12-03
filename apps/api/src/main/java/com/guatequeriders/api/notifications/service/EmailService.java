@@ -49,10 +49,10 @@ public class EmailService {
                 helper.setSubject(notification.subject());
                 helper.setText(notification.htmlBody(), true);
                 mailSender.send(message);
-                log.info("Email notification sent: recipient={}, subject={}", recipient, notification.subject());
+                log.info("Email notification sent");
             } catch (Exception exception) {
-                log.error("Email notification failed: recipient={}, subject={}",
-                        recipient, notification.subject(), exception);
+                // SMTP exceptions may contain addresses, credentials or message contents.
+                log.error("Email notification failed: {}", exception.getClass().getSimpleName());
             }
         }
     }

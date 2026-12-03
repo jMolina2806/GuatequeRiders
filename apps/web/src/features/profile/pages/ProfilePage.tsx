@@ -11,6 +11,7 @@ import NotificationPreferences from '../components/NotificationPreferences'
 import { useProfile } from '../hooks/useProfile'
 import { useAuth } from '@/features/auth/context/useAuth'
 import './ProfilePage.css'
+import EmailVerification from '@/features/auth/components/EmailVerification'
 
 export default function ProfilePage() {
   const { user, isAuthenticated, isMember, isLoading: isAuthLoading, refreshUser } = useAuth()
@@ -67,6 +68,7 @@ export default function ProfilePage() {
   return (
     <section className="profile-page">
       <ProfileHeader user={user} />
+      <EmailVerification />
       <div className="profile-page__member-card">
         {editing ? (
           <form onSubmit={(event) => { event.preventDefault(); void saveUsername() }}>

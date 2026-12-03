@@ -24,6 +24,22 @@ jobs:
     env:
       UNSUBSCRIBE_SECRET: ci-only-unsubscribe-secret-key-2026-do-not-use
       MAIL_ENABLED: 'false'
+      TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/guateque_test
+      TEST_POSTGRES_DRIVER: org.postgresql.Driver
+      TEST_POSTGRES_USER: test
+      TEST_POSTGRES_PASSWORD: test-only
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: guateque_test
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d guateque_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: apps/api
@@ -70,6 +86,12 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+      - name: Install Chromium for account flow tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Test account flows with mocked API
+        run: npm run test:e2e
+
 
   production-images:
     name: Production images
@@ -78,6 +100,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Validate deployment script and additive Compose overlay
+        env:
+          APP_DOMAIN: ci.example.test
+          APP_PUBLIC_URL: https://ci.example.test
+          POSTGRES_PASSWORD: ci-only
+          JWT_SECRET: ci-only-jwt-secret-not-for-production
+          UNSUBSCRIBE_SECRET: ci-only-unsubscribe-not-for-production
+          MAIL_PASSWORD: ci-only-not-used
+          LEGAL_RESPONSIBLE: CI
+          LEGAL_CONTACT_EMAIL: ci@example.test
+          LEGAL_CONTACT_ADDRESS: CI
+          LEGAL_NIF: CI
+          LEGAL_REGISTRY: CI
+        run: |
+          bash -n scripts/deploy-account-security.sh
+          docker compose -f docker-compose.prod.yml config --format json > /tmp/compose-base.json
+          docker compose -f docker-compose.prod.yml -f docker-compose.email.yml config --format json > /tmp/compose-email.json
+          diff <(jq -S '{volumes, postgres: .services.postgres}' /tmp/compose-base.json) <(jq -S '{volumes, postgres: .services.postgres}' /tmp/compose-email.json)
 
       - name: Build backend image
         run: docker build -t guatequeriders-api:ci apps/api
