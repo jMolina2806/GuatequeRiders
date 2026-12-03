@@ -1,4 +1,5 @@
 const MESSAGES: Record<string, string> = {
+  'Invalid username format': 'El nombre debe tener entre 3 y 50 caracteres válidos',
   'Access denied': 'Acceso denegado',
   'Unauthorized': 'No autorizado',
   'Invalid request body': 'Solicitud no válida',
