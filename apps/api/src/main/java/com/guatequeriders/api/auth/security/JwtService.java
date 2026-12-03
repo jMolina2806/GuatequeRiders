@@ -26,23 +26,32 @@ public class JwtService {
         this.expirationMs = expirationMs;
     }
 
-    public String generateToken(String username, String role) {
+    public String generateToken(Long userId, String role) {
         return Jwts.builder()
-                .subject(username)
+                .subject("uid:" + userId)
                 .claim("role", role)
+                .claim("identityVersion", 2)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expirationMs))
                 .signWith(secretKey)
                 .compact();
     }
 
-    public String extractUsername(String token) {
-        return extractClaim(token, Claims::getSubject);
+    public Long extractUserId(String token) {
+        Claims claims = parseClaims(token);
+        if (!Integer.valueOf(2).equals(claims.get("identityVersion", Integer.class))) {
+            throw new IllegalArgumentException("Legacy token");
+        }
+        String subject = claims.getSubject();
+        if (subject == null || !subject.matches("uid:[1-9][0-9]*")) {
+            throw new IllegalArgumentException("Invalid token subject");
+        }
+        return Long.valueOf(subject.substring(4));
     }
 
-    public boolean isValid(String token, String username) {
+    public boolean isValid(String token, Long userId) {
         try {
-            return extractUsername(token).equals(username) && !isExpired(token);
+            return extractUserId(token).equals(userId) && !isExpired(token);
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }

@@ -15,6 +15,7 @@ export function useAdminUsers() {
   const [membershipUpdatingId, setMembershipUpdatingId] = useState<number | null>(null)
   const [memberNumberUpdatingId, setMemberNumberUpdatingId] = useState<number | null>(null)
   const [founderUpdatingId, setFounderUpdatingId] = useState<number | null>(null)
+  const [usernameUpdatingId, setUsernameUpdatingId] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<AdminFeedback | null>(null)
 
   const fetchUsers = useCallback(async () => {
@@ -119,6 +120,22 @@ export function useAdminUsers() {
     }
   }
 
+  const changeUsername = async (userId: number, username: string): Promise<User> => {
+    setUsernameUpdatingId(userId)
+    setFeedback(null)
+    try {
+      const updated = await adminService.updateUsername(userId, username)
+      setUsers((prev) => prev.map((u) => u.id === userId ? updated : u))
+      setFeedback({ message: 'Nombre de usuario actualizado', type: 'success' })
+      return updated
+    } catch (err) {
+      setFeedback({ message: err instanceof Error ? err.message : 'Error al cambiar el nombre', type: 'error' })
+      throw err
+    } finally {
+      setUsernameUpdatingId(null)
+    }
+  }
+
   const clearFeedback = () => {
     setFeedback(null)
   }
@@ -137,6 +154,8 @@ export function useAdminUsers() {
     changeMembership,
     changeMemberNumber,
     changeFounder,
+    changeUsername,
+    usernameUpdatingId,
     clearFeedback,
   }
 }

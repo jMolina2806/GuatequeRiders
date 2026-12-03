@@ -4,6 +4,8 @@ import com.guatequeriders.api.auth.dto.AuthResponse;
 import com.guatequeriders.api.auth.dto.LoginRequest;
 import com.guatequeriders.api.auth.dto.RegisterRequest;
 import com.guatequeriders.api.auth.dto.UserResponse;
+import com.guatequeriders.api.auth.dto.UpdateUsernameRequest;
+import org.springframework.web.bind.annotation.PatchMapping;
 import com.guatequeriders.api.auth.security.JwtService;
 import com.guatequeriders.api.common.exception.InvalidCredentialsException;
 import com.guatequeriders.api.users.model.Role;
@@ -60,8 +62,14 @@ public class AuthController {
         return ResponseEntity.ok(UserResponse.from(user));
     }
 
+    @PatchMapping("/me/username")
+    public ResponseEntity<UserResponse> updateUsername(@AuthenticationPrincipal User user,
+                                                        @Valid @RequestBody UpdateUsernameRequest request) {
+        return ResponseEntity.ok(UserResponse.from(usersService.updateOwnUsername(user.getId(), request.username(), request.password())));
+    }
+
     private AuthResponse toAuthResponse(User user) {
-        String token = jwtService.generateToken(user.getUsername(), user.getRole().name());
+        String token = jwtService.generateToken(user.getId(), user.getRole().name());
         return new AuthResponse(token, UserResponse.from(user));
     }
 }

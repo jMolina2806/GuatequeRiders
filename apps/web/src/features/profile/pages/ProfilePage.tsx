@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { getToken } from '@/features/auth/services/session'
+import { updateUsername } from '@/features/auth/services/auth.service'
 import { Link } from 'react-router-dom'
 import ProfileHeader from '../components/ProfileHeader'
 import ProfileStats from '../components/ProfileStats'
@@ -10,8 +13,31 @@ import { useAuth } from '@/features/auth/context/useAuth'
 import './ProfilePage.css'
 
 export default function ProfilePage() {
-  const { user, isAuthenticated, isMember, isLoading: isAuthLoading } = useAuth()
+  const { user, isAuthenticated, isMember, isLoading: isAuthLoading, refreshUser } = useAuth()
   const { routes, events, stats, isLoading, error, retry } = useProfile()
+
+  const [editing, setEditing] = useState(false)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [feedback, setFeedback] = useState('')
+  const saveUsername = async () => {
+    const token = getToken()
+    if (!token || saving) return
+    setSaving(true)
+    setFeedback('')
+    try {
+      await updateUsername(token, username.trim(), password)
+      await refreshUser()
+      setEditing(false)
+      setFeedback('Nombre de usuario actualizado correctamente')
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'No se pudo actualizar el nombre')
+    } finally {
+      setPassword('')
+      setSaving(false)
+    }
+  }
 
   if (isAuthLoading) {
     return (
@@ -41,6 +67,22 @@ export default function ProfilePage() {
   return (
     <section className="profile-page">
       <ProfileHeader user={user} />
+      <div className="profile-page__member-card">
+        {editing ? (
+          <form onSubmit={(event) => { event.preventDefault(); void saveUsername() }}>
+            <label htmlFor="profile-username">Nuevo nombre de usuario</label>
+            <input id="profile-username" value={username} onChange={(event) => setUsername(event.target.value)} minLength={3} maxLength={50} required disabled={saving} />
+            <label htmlFor="profile-password">Contraseña actual</label>
+            <input id="profile-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required disabled={saving} />
+            <p>Tu número de socio y tus actividades no cambiarán. Usa el nuevo nombre para iniciar sesión.</p>
+            <button className="btn btn--ghost" type="submit" disabled={saving || username.trim().length < 3 || username.trim() === user.username}>Guardar nombre</button>
+            <button className="btn btn--ghost" type="button" disabled={saving} onClick={() => { setEditing(false); setPassword(''); setFeedback('') }}>Cancelar</button>
+          </form>
+        ) : (
+          <button className="btn btn--ghost" type="button" onClick={() => { setUsername(user.username); setFeedback(''); setEditing(true) }}>Cambiar nombre de usuario</button>
+        )}
+        {feedback && <p role="status">{feedback}</p>}
+      </div>
 
       {!isMember && (
         <div className="profile-page__membership-pending">
