@@ -98,3 +98,17 @@ test('an unverified signed-in user can resend verification from their profile', 
   await page.getByRole('button', { name: 'Reenviar verificación' }).click()
   await expect(page.getByText('Si tu correo está pendiente de verificar, recibirás un enlace.')).toBeVisible()
 })
+
+test('verified profile shows a compact indicator without a resend panel', async ({ page }) => {
+  const user = { id: 1, username: 'member', email: 'member@example.test', phone: null, role: 'USER',
+    createdAt: '2026-01-01T10:00:00', memberActive: false, memberNumber: null, founder: false, emailVerified: true }
+  await page.addInitScript(user => {
+    localStorage.setItem('guateque.auth.token', 'test-session')
+    localStorage.setItem('guateque.auth.user', JSON.stringify(user))
+  }, user)
+  await page.route('**/api/auth/me', route => route.fulfill({ json: user }))
+  await page.goto('/profile')
+  await expect(page.getByRole('img', { name: 'Correo verificado' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Reenviar verificación' })).toHaveCount(0)
+  await expect(page.getByText('Correo pendiente de verificar')).toHaveCount(0)
+})
