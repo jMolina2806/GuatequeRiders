@@ -389,6 +389,57 @@ class MembershipAdministrationIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Administrators must remain active members"));
     }
 
+    @Test
+    void usernameChangesPreserveIdentityAndPreventTokenReassignment() throws Exception {
+        User first = createUser("rename");
+        User second = createUser("occupied");
+        String oldName = first.getUsername();
+        String newName = oldName + "-fixed";
+        String token = login(oldName, "test12345");
+        String adminToken = login("admin", "admin123");
+
+        mockMvc.perform(patch("/api/auth/me/username")
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("username", second.getUsername(), "password", "test12345"))))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(patch("/api/admin/users/{id}/username", second.getId())
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("username", newName))))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/auth/me/username")
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("username", newName, "password", "wrong"))))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(patch("/api/auth/me/username")
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("username", newName, "password", "test12345"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(first.getId()))
+                .andExpect(jsonPath("$.username").value(newName));
+
+        mockMvc.perform(patch("/api/admin/users/{id}/username", second.getId())
+                        .header("Authorization", bearer(adminToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("username", oldName))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/auth/me").header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(first.getId()))
+                .andExpect(jsonPath("$.username").value(newName));
+
+        assertThat(login(newName, "test12345")).isNotBlank();
+        assertThat(userRepository.findById(first.getId()).orElseThrow().getMemberNumber())
+                .isEqualTo(first.getMemberNumber());
+    }
+
     private void markFounder(String token, Long userId, boolean founder) throws Exception {
         mockMvc.perform(patch("/api/admin/users/{id}/founder", userId)
                         .header("Authorization", bearer(token))
