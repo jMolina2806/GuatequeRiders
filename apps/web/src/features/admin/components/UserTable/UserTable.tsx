@@ -8,6 +8,8 @@ type UserTableProps = {
   membershipUpdatingId: number | null
   memberNumberUpdatingId: number | null
   founderUpdatingId: number | null
+  usernameUpdatingId: number | null
+  onEditUsername: (user: User) => void
   onEditMemberNumber: (user: User) => void
   onMarkFounder: (user: User) => void
   onChangeRole: (user: User, role: UserRole) => void
@@ -27,6 +29,8 @@ export default function UserTable({
   memberNumberUpdatingId,
   founderUpdatingId,
   onEditMemberNumber,
+  onEditUsername,
+  usernameUpdatingId,
   onMarkFounder,
   onChangeRole,
   onToggleMembership,
@@ -51,7 +55,7 @@ export default function UserTable({
             const isUpdating = roleUpdatingId === user.id
             const isMembershipUpdating = membershipUpdatingId === user.id
 
-            const busy = isUpdating || isMembershipUpdating || memberNumberUpdatingId === user.id || founderUpdatingId === user.id
+            const busy = isUpdating || isMembershipUpdating || memberNumberUpdatingId === user.id || founderUpdatingId === user.id || usernameUpdatingId !== null
 
             return (
               <tr key={user.id}>
@@ -71,6 +75,9 @@ export default function UserTable({
                 <td data-label="N.º socio">{user.memberNumber ?? "—"}</td>
                 <td data-label="Registro">{formatDate(user.createdAt)}</td>
                 <td className="user-table__actions" data-label="Acciones">
+                  <button className="btn btn--ghost btn--sm" type="button" disabled={busy} onClick={() => onEditUsername(user)}>
+                    {usernameUpdatingId === user.id ? 'Guardando...' : 'Editar nombre'}
+                  </button>
                   {user.founder ? (
                     <button className="btn btn--ghost btn--sm" type="button" disabled={busy} onClick={() => onEditMemberNumber(user)}>
                       {memberNumberUpdatingId === user.id ? 'Guardando...' : 'Editar número de socio'}
