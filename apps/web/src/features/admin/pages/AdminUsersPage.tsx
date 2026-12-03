@@ -22,6 +22,8 @@ export default function AdminUsersPage() {
     changeMembership,
     changeMemberNumber,
     changeFounder,
+    changeUsername,
+    usernameUpdatingId,
     clearFeedback,
   } = useAdminUsers()
   const { user, refreshUser, logout } = useAuth()
@@ -70,6 +72,24 @@ export default function AdminUsersPage() {
     }
     try {
       await changeMemberNumber(target.id, number)
+      await refreshOwnSession(target)
+    } catch {
+      return
+    }
+  }
+
+  const handleEditUsername = async (target: User) => {
+    const requested = window.prompt('Nuevo nombre de usuario', target.username)
+    if (requested === null) return
+    const name = requested.trim()
+    if (name === target.username) return
+    if (name.length < 3 || name.length > 50) {
+      window.alert('El nombre debe tener entre 3 y 50 caracteres.')
+      return
+    }
+    if (!window.confirm(`¿Cambiar el nombre de ${target.username} a ${name}?`)) return
+    try {
+      await changeUsername(target.id, name)
       await refreshOwnSession(target)
     } catch {
       return
@@ -174,6 +194,8 @@ export default function AdminUsersPage() {
           founderUpdatingId={founderUpdatingId}
           onEditMemberNumber={handleEditMemberNumber}
           onMarkFounder={handleMarkFounder}
+          onEditUsername={handleEditUsername}
+          usernameUpdatingId={usernameUpdatingId}
         />
       )}
 
