@@ -84,3 +84,12 @@ export async function getCurrentUser(token: string): Promise<User> {
     throw new ApiError('Error de conexión, intenta de nuevo', 0)
   }
 }
+
+export async function updateUsername(token: string, username: string, password: string): Promise<User> {
+  const response = await fetch(`${API_BASE}/me/username`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+  })
+  return handleResponse<User>(response)
+}
