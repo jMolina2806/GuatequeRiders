@@ -18,13 +18,14 @@ No ejecutar el despliegue hasta la autorización del propietario. La PR no activ
 
 Los archivos `docker-compose.preview.yml`, `docker-compose.access.yml` y `.env.preview` pertenecen al VPS y no están en este repositorio. Se conservan y se añade `docker-compose.email.yml` exclusivamente como overlay de variables de la API. El script comprueba la pila existente y aborta si no la encuentra; no crea una base nueva.
 
-Después de autorizar el commit revisado:
+Tras aprobar y fusionar la PR #26 con `develop`, usar exclusivamente la rama `develop` en el VPS. Antes de actualizar, consultar `git status --short` y comprobar que las modificaciones locales de los Compose preview/access y Caddy permanecen; nunca usar `git reset --hard` ni borrar volúmenes para forzar el despliegue.
 
 ```bash
 cd /opt/guatequeriders
-git fetch origin feature/email-account-security
-git switch feature/email-account-security
-git pull --ff-only origin feature/email-account-security
+git status --short
+git fetch origin develop
+git switch develop
+git pull --ff-only origin develop
 chmod 600 .env.preview
 nano .env.preview
 ```
@@ -46,29 +47,34 @@ MAIL_FROM=info@guatequeriders.es
 
 El host y el puerto corresponden a la [configuración oficial de OVH Zimbra](https://docs.ovhcloud.com/en/guides/web-cloud/email-and-collaborative-solutions/zimbra/landing-page-zimbra). El cliente comprueba el certificado y el nombre del servidor; SMTP de producción exige credenciales y TLS. No se ha autenticado contra OVH ni enviado correo real durante las pruebas. Configuración de DNS/SPF/DKIM/DMARC y recepción real deben verificarse con el administrador de OVH al habilitar el servicio.
 
-Ejecutar con el SHA exacto autorizado (no con un SHA distinto que aparezca después en la rama):
-
-```bash
-export EXPECTED_COMMIT=SHA_COMPLETO_AUTORIZADO
-bash scripts/deploy-account-security.sh
-```
-
-El script usa la identidad del proyecto y contenedor PostgreSQL existentes, compila antes de tocar los servicios, genera y valida un `pg_dump` privado, y ejecuta `up -d --no-deps api web`. Flyway migra al arrancar. Comprueba que ni el contenedor PostgreSQL ni sus montajes cambien. No usa `down`, `down -v`, borrado de volúmenes, reset, seed ni restauración automática. Conservar las copias fuera de Git y con acceso restringido.
-
-Si el proyecto se inició con un nombre Compose explícito, exportar su valor existente en `COMPOSE_PROJECT_NAME` antes de ejecutar el script. Si la API tiene un puerto publicado en todas las interfaces, restringirlo en la configuración local a `127.0.0.1` o eliminar su publicación, manteniendo el acceso desde el proxy. El script detiene el despliegue si detecta esa exposición.
-
-## Comprobaciones posteriores y reversión
+Ejecutar con el SHA **del commit ya fusionado en develop y revisado**, no el SHA anterior de la rama de trabajo. El script comprueba la revisión exacta y aborta si difiere.
 
 ```bash
 cd /opt/guatequeriders
-docker compose --env-file .env.preview -f docker-compose.preview.yml -f docker-compose.access.yml -f docker-compose.email.yml ps
-docker compose --env-file .env.preview -f docker-compose.preview.yml -f docker-compose.access.yml -f docker-compose.email.yml logs --tail=100 api
-curl --fail --silent --show-error https://guatequeriders.es/api/health
+git rev-parse HEAD
+export EXPECTED_COMMIT=PEGAR_SHA_COMPLETO_DE_DEVELOP_APROBADO
+bash scripts/deploy-account-security.sh
 ```
 
-Comprobar el acceso del administrador existente, el estado «pendiente de verificar» y las preferencias. Solo con correo real habilitado y una cuenta propia, comprobar recepción, verificación y recuperación; después del reset, la sesión antigua debe devolver 401. No abrir campañas para probar el correo.
+El script se adapta al VPS existente: usa `sudo docker compose -p guatequeriders-preview` con los archivos `docker-compose.preview.yml`, `docker-compose.access.yml` y el overlay `docker-compose.email.yml`. Comprueba que las definiciones de PostgreSQL y los volúmenes no cambien, exige que los servicios existentes estén en ejecución, verifica el correo cifrado y hace una nueva copia mediante `sudo systemctl start guatequeriders-backup.service`. Comprueba el éxito de ese servicio y la existencia del backup local verificado **antes** de reconstruir. No genera otra copia sin cifrar de `.env.preview`. El backup configurado actualmente es local; no implica que Google Drive esté activo.
 
-Ante un fallo, mantener PostgreSQL y volúmenes en ejecución e inspeccionar logs. V102 es aditiva, pero no volver al backend anterior después de realizar resets: ese backend no comprueba `session_version` y podría volver a aceptar JWT revocados. Corregir hacia delante o, si se autoriza una reversión del código, rotar JWT_SECRET en el VPS para invalidar todas las sesiones antes de arrancar la versión anterior; conservar la base y V102, sin `flyway clean` ni downgrade de esquema.
+Después construye API/web y los recrea con `up -d --no-deps api web`. No reinicia PostgreSQL ni elimina volúmenes. Comprueba el estado de la API desde el contenedor web y que Flyway haya aplicado V102. El chequeo evita `curl` público porque el acceso privado del preview devuelve una redirección HTTP 303.
+
+**Limitación del acceso privado:** el Caddyfile local de preview protege también las rutas `/reset-password`, `/verify-email` y los endpoints de autenticación. Un usuario que abra el enlace del correo sin la cookie de acceso puede ser redirigido a `/__preview/login`, con riesgo de perder el fragmento `#token`. Para probar el flujo mientras sea privado, iniciar primero sesión en la pantalla de acceso preview en **el mismo navegador**, verificar que existe la cookie y después abrir el enlace original del correo. No asumir que funcionará para usuarios externos sin acceso previo. Antes del lanzamiento público, revisar y retirar conscientemente la barrera preview solo cuando los requisitos legales y de seguridad estén resueltos; no desproteger toda la web por conveniencia.
+
+Comprobaciones posteriores:
+
+```bash
+cd /opt/guatequeriders
+sudo docker compose -p guatequeriders-preview --env-file .env.preview -f docker-compose.preview.yml -f docker-compose.access.yml -f docker-compose.email.yml ps
+sudo docker compose -p guatequeriders-preview --env-file .env.preview -f docker-compose.preview.yml -f docker-compose.access.yml -f docker-compose.email.yml logs --tail=100 api
+sudo docker exec guatequeriders-preview-web-1 wget -qO- http://api:8080/api/health
+curl -s -o /dev/null -w '%{http_code}\n' https://guatequeriders.es/
+```
+
+Con el acceso privado activo, `curl` público sin cookie normalmente devuelve 303; no indica que la API haya fallado. Comprobar manualmente el acceso del administrador existente y el perfil sin verificar. Probar envío real únicamente con una cuenta propia y con la cookie previa de preview; comprobar llegada de bienvenida, enlace de verificación, recuperación y revocación del JWT anterior. Verificar SPF, DKIM y DMARC en OVH. Las pruebas CI usan correo simulado y **no** garantizan la autenticación SMTP ni la entrega real.
+
+Ante un fallo, mantener PostgreSQL y volúmenes intactos e inspeccionar registros; el backup se encuentra en `/var/backups/guatequeriders` con acceso restringido. V102 es aditiva, pero no volver al backend anterior después de realizar resets: ese backend no comprueba `session_version` y podría volver a aceptar JWT revocados. Corregir hacia delante o, si se autoriza una reversión del código, rotar `JWT_SECRET` en el VPS para invalidar todas las sesiones antes de arrancar la versión anterior; conservar la base y V102, sin `flyway clean` ni downgrade de esquema.
 
 ## Pruebas reproducibles sin envíos
 
