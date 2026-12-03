@@ -21,6 +21,7 @@ public class MailConfiguration {
             @Value("${MAIL_PASSWORD:}") String password,
             @Value("${MAIL_SMTP_AUTH:false}") boolean smtpAuth,
             @Value("${MAIL_STARTTLS:false}") boolean startTls,
+            @Value("${MAIL_SSL:false}") boolean ssl,
             @Value("${MAIL_CONNECTION_TIMEOUT:5000}") int connectionTimeout,
             @Value("${MAIL_TIMEOUT:5000}") int timeout,
             @Value("${MAIL_WRITE_TIMEOUT:5000}") int writeTimeout) {
@@ -39,6 +40,12 @@ public class MailConfiguration {
         Properties properties = sender.getJavaMailProperties();
         properties.put("mail.smtp.auth", Boolean.toString(smtpAuth));
         properties.put("mail.smtp.starttls.enable", Boolean.toString(startTls));
+        properties.put("mail.smtp.starttls.required", Boolean.toString(startTls));
+        properties.put("mail.smtp.ssl.enable", Boolean.toString(ssl));
+        properties.put("mail.smtp.ssl.checkserveridentity", "true");
+        if (ssl && startTls) {
+            throw new IllegalArgumentException("MAIL_SSL and MAIL_STARTTLS cannot both be enabled");
+        }
         properties.put("mail.smtp.connectiontimeout", Integer.toString(connectionTimeout));
         properties.put("mail.smtp.timeout", Integer.toString(timeout));
         properties.put("mail.smtp.writetimeout", Integer.toString(writeTimeout));
