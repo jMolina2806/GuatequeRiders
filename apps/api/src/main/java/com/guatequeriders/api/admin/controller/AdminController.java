@@ -8,6 +8,10 @@ import com.guatequeriders.api.admin.dto.UpdateRoleRequest;
 import com.guatequeriders.api.admin.service.AdminService;
 import com.guatequeriders.api.auth.dto.UserResponse;
 import jakarta.validation.Valid;
+import com.guatequeriders.api.admin.dto.AdminUpdateUsernameRequest;
+import com.guatequeriders.api.users.model.User;
+import com.guatequeriders.api.users.service.UsersService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,8 +29,19 @@ public class AdminController {
 
     private final AdminService adminService;
 
-    public AdminController(AdminService adminService) {
+    private final UsersService usersService;
+
+    public AdminController(AdminService adminService, UsersService usersService) {
         this.adminService = adminService;
+        this.usersService = usersService;
+    }
+
+    @PatchMapping("/users/{id}/username")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserResponse> updateUsername(@PathVariable Long id,
+                                                       @AuthenticationPrincipal User actor,
+                                                       @Valid @RequestBody AdminUpdateUsernameRequest request) {
+        return ResponseEntity.ok(UserResponse.from(usersService.updateUsernameAsAdmin(id, request.username(), actor.getId())));
     }
 
     @GetMapping("/stats")
