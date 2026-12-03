@@ -31,7 +31,7 @@ export default function ProfileHeader({ user }: ProfileHeaderProps) {
             {user.role}
           </span>
         </div>
-        <p className="profile-header__email">{user.email}</p>
+        <p className="profile-header__email">{user.email}{user.emailVerified && <span className="profile-header__verified" role="img" aria-label="Correo verificado" title="Correo verificado">✓</span>}</p>
         <p className="profile-header__since">
           Miembro desde {formatDate(user.createdAt)}
         </p>
