@@ -66,3 +66,12 @@ export async function updateUserMembership(userId: number, active: boolean): Pro
   })
   return handleResponse<User>(response)
 }
+
+export async function updateUsername(userId: number, username: string): Promise<User> {
+  const response = await fetch(`${API_BASE}/users/${userId}/username`, {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ username }),
+  })
+  return handleResponse<User>(response)
+}
