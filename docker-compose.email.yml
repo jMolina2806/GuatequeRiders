@@ -1,0 +1,17 @@
+# Add to the existing preview/access stack. No services, volumes or campaigns are replaced.
+services:
+  api:
+    environment:
+      APP_ENV: production
+      DATA_SEED_ENABLED: "false"
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:?Set the existing public HTTPS origin}
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-smtp.mail.ovh.net}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_SMTP_AUTH: "true"
+      MAIL_SSL: "true"
+      MAIL_STARTTLS: "false"
+      MAIL_USERNAME: ${MAIL_USERNAME:-info@guatequeriders.es}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?Set the SMTP password in .env.preview}
+      MAIL_FROM: info@guatequeriders.es
+      RATE_LIMIT_ENABLED: "true"
